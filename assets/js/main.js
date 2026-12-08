@@ -59,43 +59,182 @@
         const slides = Array.from(heroSlider.querySelectorAll('[data-slide]'));
         const dots = Array.from(heroSlider.querySelectorAll('[data-slide-to]'));
         const counter = heroSlider.querySelector('[data-slide-counter]');
+        const heroToggle = heroSlider.querySelector('[data-slide-toggle]');
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let currentSlide = 0;
+        let isTransitioning = false;
+        let heroAutoplayTimer = null;
+        let heroManuallyPaused = prefersReducedMotion;
 
-        const showSlide = (index) => {
-            currentSlide = (index + slides.length) % slides.length;
-            slides.forEach((slide, slideIndex) => {
-                const isActive = slideIndex === currentSlide;
-                slide.hidden = !isActive;
-                slide.classList.toggle('is-active', isActive);
-            });
+        const stopHeroAutoplay = () => {
+            if (heroAutoplayTimer !== null) {
+                window.clearInterval(heroAutoplayTimer);
+                heroAutoplayTimer = null;
+            }
+        };
+
+        const startHeroAutoplay = () => {
+            stopHeroAutoplay();
+            if (!heroManuallyPaused && !prefersReducedMotion && !document.hidden && slides.length > 1) {
+                heroAutoplayTimer = window.setInterval(() => {
+                    showSlide(currentSlide + 1, 1);
+                }, 2000);
+            }
+        };
+
+        const updateIndicators = (targetIndex) => {
             dots.forEach((dot, dotIndex) => {
-                const isActive = dotIndex === currentSlide;
+                const isActive = dotIndex === targetIndex;
                 dot.classList.toggle('is-active', isActive);
                 dot.setAttribute('aria-pressed', String(isActive));
             });
             if (counter) {
-                counter.textContent = `${String(currentSlide + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+                counter.textContent = `${String(targetIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
             }
+        };
+
+        const showSlide = (index, direction = 1) => {
+            const targetIndex = (index + slides.length) % slides.length;
+            if (targetIndex === currentSlide || isTransitioning) return;
+
+            const outgoingSlide = slides[currentSlide];
+            const incomingSlide = slides[targetIndex];
+            currentSlide = targetIndex;
+            updateIndicators(currentSlide);
+
+            if (prefersReducedMotion) {
+                outgoingSlide.hidden = true;
+                outgoingSlide.classList.remove('is-active');
+                incomingSlide.hidden = false;
+                incomingSlide.classList.add('is-active');
+                return;
+            }
+
+            isTransitioning = true;
+            const rect = heroSlider.getBoundingClientRect();
+            const cols = rect.width <= 640 ? 6 : rect.width <= 1024 ? 10 : 12;
+            const rows = Math.max(4, Math.round(cols * (rect.height / rect.width)));
+            const tileWidth = rect.width / cols;
+            const tileHeight = rect.height / rows;
+
+            // Temporarily read incoming slide background without displaying it
+            incomingSlide.hidden = false;
+            const incomingStyle = window.getComputedStyle(incomingSlide);
+            const incomingBg = incomingStyle.backgroundImage;
+            const incomingPos = incomingStyle.backgroundPosition;
+            incomingSlide.hidden = true;
+
+            // Compute exact "cover" background dimensions so tiles match the slide pixel-for-pixel
+            let bgW = rect.width;
+            let bgH = rect.height;
+            let offsetX = 0;
+            let offsetY = 0;
+            const urlMatch = incomingBg.match(/url\(["']?(.+?)["']?\)/);
+            if (urlMatch) {
+                const probe = new Image();
+                probe.src = urlMatch[1];
+                if (probe.naturalWidth && probe.naturalHeight) {
+                    const scale = Math.max(rect.width / probe.naturalWidth, rect.height / probe.naturalHeight);
+                    bgW = probe.naturalWidth * scale;
+                    bgH = probe.naturalHeight * scale;
+                    const posXFactor = incomingPos.includes('100%') || incomingPos.includes('right') ? 1 : 0.5;
+                    offsetX = (rect.width - bgW) * posXFactor;
+                    offsetY = (rect.height - bgH) * 0.5;
+                }
+            }
+
+            const board = document.createElement('div');
+            board.className = 'hero-checkerboard';
+            board.setAttribute('aria-hidden', 'true');
+
+            let maxDelay = 0;
+            for (let row = 0; row < rows; row += 1) {
+                for (let col = 0; col < cols; col += 1) {
+                    const tile = document.createElement('span');
+                    tile.className = 'hero-checkerboard__tile';
+
+                    const x = col * tileWidth;
+                    const y = row * tileHeight;
+                    const dirCol = direction >= 0 ? col : (cols - 1 - col);
+                    const parityOffset = (row + col) % 2 === 0 ? 0 : 120;
+                    const delay = parityOffset + dirCol * 22 + row * 12;
+                    if (delay > maxDelay) maxDelay = delay;
+
+                    tile.style.left = `${x}px`;
+                    tile.style.top = `${y}px`;
+                    tile.style.width = `${Math.ceil(tileWidth + 1)}px`;
+                    tile.style.height = `${Math.ceil(tileHeight + 1)}px`;
+                    tile.style.backgroundImage = incomingBg;
+                    tile.style.backgroundSize = `${bgW}px ${bgH}px`;
+                    tile.style.backgroundPosition = `${offsetX - x}px ${offsetY - y}px`;
+                    tile.style.animationDelay = `${delay}ms`;
+
+                    board.append(tile);
+                }
+            }
+
+            heroSlider.append(board);
+
+            window.setTimeout(() => {
+                outgoingSlide.hidden = true;
+                outgoingSlide.classList.remove('is-active');
+                incomingSlide.hidden = false;
+                incomingSlide.classList.add('is-active');
+                board.remove();
+                isTransitioning = false;
+            }, maxDelay + 400);
         };
 
         heroSlider.addEventListener('click', (event) => {
             if (!(event.target instanceof Element)) return;
-            if (event.target.closest('[data-slide-next]')) showSlide(currentSlide + 1);
-            if (event.target.closest('[data-slide-previous]')) showSlide(currentSlide - 1);
+            if (event.target.closest('[data-slide-next]')) showSlide(currentSlide + 1, 1);
+            if (event.target.closest('[data-slide-previous]')) showSlide(currentSlide - 1, -1);
+
+            if (event.target.closest('[data-slide-toggle]') && heroToggle) {
+                heroManuallyPaused = !heroManuallyPaused;
+                const icon = heroToggle.querySelector('i');
+                heroToggle.setAttribute('aria-pressed', String(heroManuallyPaused));
+                heroToggle.setAttribute(
+                    'aria-label',
+                    heroManuallyPaused ? 'Resume automatic slideshow' : 'Pause automatic slideshow'
+                );
+                if (icon) {
+                    icon.classList.toggle('fa-play', heroManuallyPaused);
+                    icon.classList.toggle('fa-pause', !heroManuallyPaused);
+                }
+                if (heroManuallyPaused) stopHeroAutoplay();
+                else startHeroAutoplay();
+            }
 
             const dot = event.target.closest('[data-slide-to]');
-            if (dot) showSlide(Number(dot.dataset.slideTo));
+            if (dot) {
+                const target = Number(dot.dataset.slideTo);
+                showSlide(target, target >= currentSlide ? 1 : -1);
+            }
         });
 
         heroSlider.addEventListener('keydown', (event) => {
             if (event.key === 'ArrowRight') {
                 event.preventDefault();
-                showSlide(currentSlide + 1);
+                showSlide(currentSlide + 1, 1);
             } else if (event.key === 'ArrowLeft') {
                 event.preventDefault();
-                showSlide(currentSlide - 1);
+                showSlide(currentSlide - 1, -1);
             }
         });
+
+        heroSlider.addEventListener('pointerenter', stopHeroAutoplay);
+        heroSlider.addEventListener('pointerleave', startHeroAutoplay);
+        heroSlider.addEventListener('focusin', stopHeroAutoplay);
+        heroSlider.addEventListener('focusout', (event) => {
+            if (!heroSlider.contains(event.relatedTarget)) startHeroAutoplay();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopHeroAutoplay();
+            else startHeroAutoplay();
+        });
+
+        startHeroAutoplay();
     }
 
     const productsCarousel = document.querySelector('[data-products-carousel]');
@@ -367,4 +506,312 @@
 
         window.setInterval(() => showTestimonial(activeTestimonial + 1), 5000);
     }
+
+    const galleryTrack = document.querySelector('[data-gallery-track]');
+    if (galleryTrack && galleryTrack.children.length > 0) {
+        const originalCards = Array.from(galleryTrack.children);
+        originalCards.forEach((card) => {
+            const clone = card.cloneNode(true);
+            clone.setAttribute('aria-hidden', 'true');
+            galleryTrack.append(clone);
+        });
+    }
+
+    const revealTargets = document.querySelectorAll(
+        '.distributors, .home-highlights, .products-section, .testimonials-section, .industries-section, .gallery-section, .home-contact-cta'
+    );
+    if (revealTargets.length) {
+        if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-revealed');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.12 }
+            );
+            revealTargets.forEach((el) => {
+                el.classList.add('reveal-on-scroll');
+                observer.observe(el);
+            });
+        } else {
+            revealTargets.forEach((el) => el.classList.add('is-revealed'));
+        }
+    }
+})();
+
+document.querySelectorAll('[data-product-tabs]').forEach((tabsRoot) => {
+    const buttons = tabsRoot.querySelectorAll('[data-tab-target]');
+    const panels = tabsRoot.querySelectorAll('[role="tabpanel"]');
+
+    buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+            const targetId = button.getAttribute('data-tab-target');
+
+            buttons.forEach((btn) => {
+                const isActive = btn === button;
+                btn.classList.toggle('is-active', isActive);
+                btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            panels.forEach((panel) => {
+                panel.hidden = panel.id !== targetId;
+            });
+        });
+    });
+});
+
+document.querySelectorAll('[data-ajax-form]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) {
+            return;
+        }
+
+        const statusEl = form.querySelector('.form-status');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn ? submitBtn.innerHTML : '';
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+        }
+        if (statusEl) {
+            statusEl.hidden = true;
+            statusEl.className = 'form-status';
+        }
+
+        try {
+            const response = await fetch(form.getAttribute('action') || 'send-enquiry.php', {
+                method: 'POST',
+                body: new FormData(form),
+            });
+            const data = await response.json();
+
+            if (statusEl) {
+                statusEl.textContent = data.message || (data.ok ? 'Message sent successfully.' : 'Unable to send message.');
+                statusEl.classList.add(data.ok ? 'is-success' : 'is-error');
+                statusEl.hidden = false;
+            }
+            if (data.ok) {
+                form.reset();
+            }
+        } catch (err) {
+            if (statusEl) {
+                statusEl.textContent = 'Network error. Please try again or call +91 98030-31327.';
+                statusEl.classList.add('is-error');
+                statusEl.hidden = false;
+            }
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+    });
+});
+
+document.querySelectorAll('[data-sidebar-toggle]').forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+        const nav = document.getElementById(toggle.getAttribute('aria-controls'));
+        if (!nav) return;
+        const isOpen = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+});
+
+(() => {
+    const root = document.querySelector('[data-vp-chatbot]');
+    if (!root) return;
+
+    const launcher = root.querySelector('[data-chatbot-open]');
+    const popup = root.querySelector('[data-chatbot-popup]');
+    const closeBtn = root.querySelector('[data-chatbot-close]');
+    const muteBtn = root.querySelector('[data-chatbot-mute]');
+    const messagesEl = root.querySelector('[data-chatbot-messages]');
+    const typingEl = root.querySelector('[data-chatbot-typing]');
+    const actionsEl = root.querySelector('[data-chatbot-actions]');
+
+    const MUTE_KEY = 'vp_chatbot_muted';
+    const CHIME_KEY = 'vp_chatbot_chime_played';
+    let isMuted = localStorage.getItem(MUTE_KEY) === '1';
+    let sequenceStarted = false;
+    let pendingChime = false;
+
+    const updateMuteIcon = () => {
+        const icon = muteBtn.querySelector('i');
+        if (icon) {
+            icon.className = isMuted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+        }
+        muteBtn.setAttribute('aria-label', isMuted ? 'Unmute notification sound' : 'Mute notification sound');
+    };
+
+    let sharedAudioCtx = null;
+
+    const playSoftChime = (force = false) => {
+        if (isMuted || (!force && sessionStorage.getItem(CHIME_KEY) === '1')) {
+            return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        try {
+            if (!sharedAudioCtx) {
+                sharedAudioCtx = new AudioCtx();
+            }
+            if (sharedAudioCtx.state === 'suspended') {
+                pendingChime = true;
+                sharedAudioCtx.resume().then(() => {
+                    if (sharedAudioCtx.state === 'running') {
+                        triggerNotes(sharedAudioCtx);
+                    }
+                }).catch(() => {
+                    pendingChime = true;
+                });
+            } else {
+                triggerNotes(sharedAudioCtx);
+            }
+        } catch (e) {
+            pendingChime = true;
+        }
+    };
+
+    const triggerNotes = (ctx) => {
+        if (isMuted || sessionStorage.getItem(CHIME_KEY) === '1') return;
+        sessionStorage.setItem(CHIME_KEY, '1');
+        pendingChime = false;
+
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.1 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.1 + 0.32);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.1);
+            osc.stop(now + idx * 0.1 + 0.35);
+        });
+    };
+
+    const appendMessage = (text) => {
+        const msg = document.createElement('div');
+        msg.className = 'vp-chatbot__msg';
+        msg.textContent = text;
+        messagesEl.appendChild(msg);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    };
+
+    const startGreetingSequence = () => {
+        if (sequenceStarted) return;
+        sequenceStarted = true;
+
+        if (actionsEl) {
+            actionsEl.hidden = false;
+        }
+
+        setTimeout(() => {
+            if (typingEl) typingEl.hidden = true;
+            appendMessage("Hello! 👋 Welcome to Veera Poly Pack. Looking for quality plastic packaging solutions? We're here to help!");
+
+            setTimeout(() => {
+                appendMessage('Explore our products or send us your enquiry. How can we assist you today?');
+                if (productsPanel) {
+                    productsPanel.hidden = false;
+                    messagesEl.appendChild(productsPanel);
+                    messagesEl.scrollTop = messagesEl.scrollHeight;
+                }
+            }, 900);
+        }, 700);
+    };
+
+    const openPopup = (withChime) => {
+        popup.hidden = false;
+        launcher.hidden = true;
+        launcher.setAttribute('aria-expanded', 'true');
+        startGreetingSequence();
+        if (withChime) {
+            playSoftChime();
+        }
+    };
+
+    const closePopup = () => {
+        popup.hidden = true;
+        launcher.hidden = false;
+        launcher.setAttribute('aria-expanded', 'false');
+    };
+
+    updateMuteIcon();
+
+    muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        localStorage.setItem(MUTE_KEY, isMuted ? '1' : '0');
+        updateMuteIcon();
+    });
+
+    closeBtn.addEventListener('click', closePopup);
+    launcher.addEventListener('click', () => openPopup(false));
+
+    const liveChatBtn = root.querySelector('[data-chatbot-live-chat]');
+    if (liveChatBtn) {
+        liveChatBtn.addEventListener('click', () => playSoftChime(true));
+    }
+
+    const productsPanel = root.querySelector('[data-chatbot-products]');
+    const enquiryPanel = root.querySelector('[data-chatbot-enquiry]');
+    const enquiryTitle = root.querySelector('[data-chatbot-enquiry-title]');
+    const productInput = root.querySelector('[data-chatbot-product-input]');
+
+    root.querySelectorAll('[data-chatbot-select-product]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const product = btn.getAttribute('data-chatbot-select-product') || '';
+            if (productInput) productInput.value = product;
+            if (enquiryTitle) enquiryTitle.textContent = product ? `Enquiry: ${product}` : 'Send Enquiry';
+            if (productsPanel) productsPanel.hidden = true;
+            if (enquiryPanel) {
+                enquiryPanel.hidden = false;
+                messagesEl.appendChild(enquiryPanel);
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+            }
+        });
+    });
+
+    root.querySelectorAll('[data-chatbot-show]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-chatbot-show');
+            if (productsPanel) productsPanel.hidden = target !== 'products';
+            if (enquiryPanel) enquiryPanel.hidden = target !== 'enquiry';
+            const activePanel = target === 'products' ? productsPanel : enquiryPanel;
+            if (activePanel) {
+                messagesEl.appendChild(activePanel);
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+            }
+        });
+    });
+
+    const handleFirstInteraction = () => {
+        if (isMuted || sessionStorage.getItem(CHIME_KEY) === '1') {
+            window.removeEventListener('pointerdown', handleFirstInteraction);
+            window.removeEventListener('keydown', handleFirstInteraction);
+            return;
+        }
+        if (pendingChime) {
+            playSoftChime();
+            window.removeEventListener('pointerdown', handleFirstInteraction);
+            window.removeEventListener('keydown', handleFirstInteraction);
+        }
+    };
+    window.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
+    window.addEventListener('keydown', handleFirstInteraction, { passive: true });
+
+    setTimeout(() => {
+        openPopup(true);
+    }, 1200);
 })();

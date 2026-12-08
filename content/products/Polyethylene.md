@@ -1,0 +1,6 @@
+Polyethylene Granules Supplier in Ludhiana
+C:\xampp\htdocs\veerapolypack\assets\images\products\Polyethylene.webp
+Veera Polypack operates one dedicated HDPE line of Advanced Dual Loop MarTECH™ technology licensed from Chevron Phillips Chemical, USA with a nameplate capacity of 450 KTA. This technology is capable of producing wide range of HDPE grade, with very special attributes. Veera Polypack also operates two Swing lines of world class Gas Phase – UNIPOL™ PE technology licensed from Univation Technologies, USA to produce both LLDPE and HDPE with a nameplate capacity of 400 KTA each, along with provision of producing metallocene LLDPE. These PE plants produce wide range of Polyethylene grade for various applications such as automotive packaging, agriculture, water & gas transportation, Household applications, etc.
+
+Chemical Products
+Veera Polypack cutting-edge materials encompass advanced chemical products that are vital for manufacturing a diverse range of industrial and consumer goods. With our investments in state-of-the-art technology, we aim to be a significant player in the chemical sector, our manufacturing plants produce high-quality chemicals and functional products, playing essential roles in various segments, contributing to innovation, quality, and performance across industries.

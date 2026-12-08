@@ -11,8 +11,7 @@
 <section class="products-section" id="products" aria-labelledby="products-title">
     <div class="products-carousel" data-products-carousel role="region" aria-label="Product range carousel" aria-roledescription="carousel">
         <div class="products-intro">
-            <p class="products-intro__eyebrow">Our Product</p>
-            <h2 id="products-title"><span>High-Performance</span><span>Polymer Materials</span></h2>
+            <h2 id="products-title"><span>High-Performance</span> <span>Polymer Materials</span></h2>
             <p>A comprehensive range of plastic granules and masterbatches for diverse industrial applications.</p>
             <div class="products-intro__controls" role="group" aria-label="Product carousel controls">
                 <button class="products-carousel__button" type="button" data-products-previous aria-controls="products-carousel-track" aria-label="Previous products">
@@ -37,7 +36,7 @@
                             <div class="product-card__body">
                                 <h3>ABS &amp; Compound Granules</h3>
                                 <p>ABS plastic granules are a powerful material in manufacturing due to their strength, impact resistance, and versatility.</p>
-                                <a href="https://veerapolypack.com/abs-compound-granules-supplier-ludhiana/" target="_blank" rel="noopener noreferrer">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="abs-compounds.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                             </div>
                         </div>
                     </article>
@@ -50,7 +49,7 @@
                             <div class="product-card__body">
                                 <h3>Polystyrene Granules</h3>
                                 <p>Polystyrene Granules are a versatile, cost-effective thermoplastic polymer known for its clarity, rigidity, and ease of processing.</p>
-                                <a href="https://veerapolypack.com/polystyrene-granules-supplier-ludhiana/" target="_blank" rel="noopener noreferrer">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="polystyrene.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                             </div>
                         </div>
                     </article>
@@ -63,7 +62,7 @@
                             <div class="product-card__body">
                                 <h3>Polypropylene Granules</h3>
                                 <p>Polypropylene Granules (PP granules) is a thermoplastic polymer that is widely used in a variety of applications.</p>
-                                <a href="https://veerapolypack.com/polypropylene-granules-supplier-ludhiana/" target="_blank" rel="noopener noreferrer">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="polypropylene.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                             </div>
                         </div>
                     </article>
@@ -76,7 +75,7 @@
                             <div class="product-card__body">
                                 <h3>Blend Colours Masterbatches</h3>
                                 <p>Our Tailored Masterbatches bring together precision, consistency, and brilliance. From the deepest blacks to the brightest whites and vibrant custom colours, every formulation is engineered.</p>
-                                <a href="https://veerapolypack.com/tailored-masterbatches/" target="_blank" rel="noopener noreferrer">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="blend-masterbatch.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                             </div>
                         </div>
                     </article>
@@ -89,7 +88,7 @@
                             <div class="product-card__body">
                                 <h3>Compounds &amp; Masterbatches Granules</h3>
                                 <p>Compounds &amp; Masterbatches is a type of thermoplastic polymer that is commonly used in a variety of applications due to its strength.</p>
-                                <a href="https://veerapolypack.com/speciality-compounds-masterbatches-supplier-in-ludhiana/" target="_blank" rel="noopener noreferrer">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="compounds-masterbatches.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                             </div>
                         </div>
                     </article>
@@ -102,7 +101,7 @@
                             <div class="product-card__body">
                                 <h3>Expandable Polystyrene Granules</h3>
                                 <p>Expandable Polystyrene Granules is made finest raw materials and modern techniques to render smooth performance and crack resistance application.</p>
-                                <a href="https://veerapolypack.com/expandable-polystyrene-granules-supplier-ludhiana/" target="_blank" rel="noopener noreferrer">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="expandable-polystyrene.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                             </div>
                         </div>
                     </article>
@@ -182,6 +181,7 @@
 
         <div class="industries-grid">
             <article class="industry-card">
+                <img class="industry-card__bg" src="assets/images/industries/Automotive Polymer Components Showcase.png" width="600" height="400" loading="lazy" decoding="async" alt="">
                 <div class="industry-card__content">
                     <span class="industry-card__icon"><i class="fa-solid fa-car-side" aria-hidden="true"></i></span>
                     <h3>Automotive</h3>
@@ -189,6 +189,7 @@
                 </div>
             </article>
             <article class="industry-card">
+                <img class="industry-card__bg" src="assets/images/industries/Electronics Components and Polymer Pellets.png" width="600" height="400" loading="lazy" decoding="async" alt="">
                 <div class="industry-card__content">
                     <span class="industry-card__icon"><i class="fa-solid fa-microchip" aria-hidden="true"></i></span>
                     <h3>Electronics</h3>
@@ -196,6 +197,7 @@
                 </div>
             </article>
             <article class="industry-card">
+                <img class="industry-card__bg" src="assets/images/industries/Home Appliance Components Showcase.png" width="600" height="400" loading="lazy" decoding="async" alt="">
                 <div class="industry-card__content">
                     <span class="industry-card__icon"><i class="fa-solid fa-house" aria-hidden="true"></i></span>
                     <h3>Home Appliances</h3>
@@ -203,6 +205,7 @@
                 </div>
             </article>
             <article class="industry-card">
+                <img class="industry-card__bg" src="assets/images/industries/Construction Plastics Product Overview.png" width="600" height="400" loading="lazy" decoding="async" alt="">
                 <div class="industry-card__content">
                     <span class="industry-card__icon"><i class="fa-solid fa-helmet-safety" aria-hidden="true"></i></span>
                     <h3>Construction</h3>
@@ -221,7 +224,8 @@
             <p>Explore some of the polymer materials and products we supply.</p>
         </header>
 
-        <div class="gallery-grid">
+        <div class="gallery-marquee" data-gallery-marquee>
+            <div class="gallery-grid" data-gallery-track>
             <figure class="gallery-card">
                 <img src="assets/images/products/abs-compound-granules.webp" width="600" height="400" loading="lazy" decoding="async" alt="ABS and compound granules">
                 <figcaption>ABS &amp; Compound Granules</figcaption>
@@ -250,6 +254,7 @@
                 <img src="assets/images/gallery/hdpe-crystal-granules.webp" width="600" height="400" loading="lazy" decoding="async" alt="HDPE crystal granules">
                 <figcaption>HDPE Crystal Granules</figcaption>
             </figure>
+            </div>
         </div>
     </div>
 </section>

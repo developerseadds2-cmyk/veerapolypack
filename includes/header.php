@@ -16,9 +16,9 @@
                 </span>
             </div>
             <div class="topbar__socials" aria-label="Social media">
-                <span aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></span>
+                <a href="https://www.facebook.com/p/Veera-Polypack-100065429925168/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
                 <span aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></span>
-                <span aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></span>
+                <a href="https://www.instagram.com/veera_polypack/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
             </div>
         </div>
     </div>
@@ -42,38 +42,43 @@
 
     <div class="navigation">
         <div class="navigation__inner">
-            <a class="brand" href="#home" aria-label="Veera Polypack home">
-                <img class="brand__logo" src="assets/images/logo-header.png" width="288" height="120" alt="Veera Polypack logo">
+            <a class="brand" href="index.php" aria-label="Veera Polypack home">
+                <img class="brand__logo" src="assets/images/download.webp" width="178" height="114" alt="Veera Polypack logo">
             </a>
 
+            <?php
+            $currentNavPage = basename($_SERVER['PHP_SELF'] ?? 'index.php');
+            $productPages = ['polystyrene.php', 'expandable-polystyrene.php', 'abs-compounds.php', 'compounds-masterbatches.php', 'polypropylene.php', 'polyethylene.php'];
+            $distributorPages = ['supreme-petrochem.php', 'blend-masterbatch.php', 'ambica-corporation.php'];
+            ?>
             <nav class="desktop-nav" aria-label="Main navigation">
-                <a class="desktop-nav__link is-active" href="#home">Home</a>
-                <a class="desktop-nav__link" href="#about">About</a>
+                <a class="desktop-nav__link <?php echo $currentNavPage === 'index.php' ? 'is-active' : ''; ?>" href="index.php">Home</a>
+                <a class="desktop-nav__link <?php echo $currentNavPage === 'about.php' ? 'is-active' : ''; ?>" href="about.php">About</a>
                 <div class="desktop-nav__dropdown">
-                    <button class="desktop-nav__link desktop-nav__trigger" type="button" aria-expanded="false" aria-controls="products-menu">
+                    <button class="desktop-nav__link desktop-nav__trigger <?php echo in_array($currentNavPage, $productPages, true) ? 'is-active' : ''; ?>" type="button" aria-expanded="false" aria-controls="products-menu">
                         Our Products <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </button>
                     <div class="desktop-nav__menu" id="products-menu">
-                        <a href="#products">Polystyrene</a>
-                        <a href="#products">Expandable Polystyrene</a>
-                        <a href="#products">ABS &amp; Compounds</a>
-                        <a href="#products">Compounds &amp; Masterbatches</a>
-                        <a href="#products">Polypropylene</a>
-                        <a href="#products">Polyethylene</a>
+                        <a class="<?php echo $currentNavPage === 'polystyrene.php' ? 'is-active' : ''; ?>" href="polystyrene.php">Polystyrene</a>
+                        <a class="<?php echo $currentNavPage === 'expandable-polystyrene.php' ? 'is-active' : ''; ?>" href="expandable-polystyrene.php">Expandable Polystyrene</a>
+                        <a class="<?php echo $currentNavPage === 'abs-compounds.php' ? 'is-active' : ''; ?>" href="abs-compounds.php">ABS &amp; Compounds</a>
+                        <a class="<?php echo $currentNavPage === 'compounds-masterbatches.php' ? 'is-active' : ''; ?>" href="compounds-masterbatches.php">Compounds &amp; Masterbatches</a>
+                        <a class="<?php echo $currentNavPage === 'polypropylene.php' ? 'is-active' : ''; ?>" href="polypropylene.php">Polypropylene</a>
+                        <a class="<?php echo $currentNavPage === 'polyethylene.php' ? 'is-active' : ''; ?>" href="polyethylene.php">Polyethylene</a>
                     </div>
                 </div>
                 <div class="desktop-nav__dropdown">
-                    <button class="desktop-nav__link desktop-nav__trigger" type="button" aria-expanded="false" aria-controls="distributors-menu">
+                    <button class="desktop-nav__link desktop-nav__trigger <?php echo in_array($currentNavPage, $distributorPages, true) ? 'is-active' : ''; ?>" type="button" aria-expanded="false" aria-controls="distributors-menu">
                         Authorised Distributor <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </button>
                     <div class="desktop-nav__menu desktop-nav__menu--distributors" id="distributors-menu">
-                        <a href="#distributors">Supreme Petrochem</a>
-                        <a href="#distributors">Blend Masterbatch</a>
-                        <a href="#distributors">Ambica Corporation Limited (ACL)</a>
+                        <a class="<?php echo $currentNavPage === 'supreme-petrochem.php' ? 'is-active' : ''; ?>" href="supreme-petrochem.php">Supreme Petrochem</a>
+                        <a class="<?php echo $currentNavPage === 'blend-masterbatch.php' ? 'is-active' : ''; ?>" href="blend-masterbatch.php">Blend Masterbatch</a>
+                        <a class="<?php echo $currentNavPage === 'ambica-corporation.php' ? 'is-active' : ''; ?>" href="ambica-corporation.php">Ambica Corporation Limited (ACL)</a>
                     </div>
                 </div>
-                <a class="desktop-nav__link" href="#gallery">Gallery</a>
-                <a class="desktop-nav__link" href="#contact">Contact</a>
+                <a class="desktop-nav__link <?php echo $currentNavPage === 'gallery.php' ? 'is-active' : ''; ?>" href="gallery.php">Gallery</a>
+                <a class="desktop-nav__link <?php echo $currentNavPage === 'contact.php' ? 'is-active' : ''; ?>" href="contact.php">Contact</a>
             </nav>
 
             <a class="header-contact" href="https://wa.me/919803031327?text=Hello%20Veera%20Polypack" target="_blank" rel="noopener noreferrer">
@@ -94,29 +99,29 @@
             <button class="mobile-drawer__close" type="button" aria-label="Close navigation menu"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
         </div>
         <nav class="mobile-drawer__nav" aria-label="Mobile main navigation">
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
+            <a href="index.php">Home</a>
+            <a href="about.php">About</a>
             <details class="mobile-drawer__group">
                 <summary>Our Products <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
                 <div class="mobile-drawer__submenu">
-                    <a href="#products">Polystyrene</a>
-                    <a href="#products">Expandable Polystyrene</a>
-                    <a href="#products">ABS &amp; Compounds</a>
-                    <a href="#products">Compounds &amp; Masterbatches</a>
-                    <a href="#products">Polypropylene</a>
-                    <a href="#products">Polyethylene</a>
+                    <a href="polystyrene.php">Polystyrene</a>
+                    <a href="expandable-polystyrene.php">Expandable Polystyrene</a>
+                    <a href="abs-compounds.php">ABS &amp; Compounds</a>
+                    <a href="compounds-masterbatches.php">Compounds &amp; Masterbatches</a>
+                    <a href="polypropylene.php">Polypropylene</a>
+                    <a href="polyethylene.php">Polyethylene</a>
                 </div>
             </details>
             <details class="mobile-drawer__group">
                 <summary>Authorised Distributor <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
                 <div class="mobile-drawer__submenu">
-                    <a href="#distributors">Supreme Petrochem</a>
-                    <a href="#distributors">Blend Masterbatch</a>
-                    <a href="#distributors">Ambica Corporation Limited (ACL)</a>
+                    <a href="supreme-petrochem.php">Supreme Petrochem</a>
+                    <a href="blend-masterbatch.php">Blend Masterbatch</a>
+                    <a href="ambica-corporation.php">Ambica Corporation Limited (ACL)</a>
                 </div>
             </details>
-            <a href="#gallery">Gallery</a>
-            <a href="#contact">Contact</a>
+            <a href="gallery.php">Gallery</a>
+            <a href="contact.php">Contact</a>
         </nav>
         <a class="mobile-drawer__contact" href="https://wa.me/919803031327?text=Hello%20Veera%20Polypack" target="_blank" rel="noopener noreferrer">
             <img src="assets/images/whatsapp-logo.svg" width="20" height="20" alt="">
