@@ -47,8 +47,10 @@
             </a>
 
             <?php
+            require_once __DIR__ . '/cms-products.php';
+            $dynamicProductLinks = vp_cms_product_nav_links();
             $currentNavPage = basename($_SERVER['PHP_SELF'] ?? 'index.php');
-            $productPages = ['polystyrene.php', 'expandable-polystyrene.php', 'abs-compounds.php', 'compounds-masterbatches.php', 'polypropylene.php', 'polyethylene.php'];
+            $productPages = array_column($dynamicProductLinks, 'href');
             $distributorPages = ['supreme-petrochem.php', 'blend-masterbatch.php', 'ambica-corporation.php'];
             ?>
             <nav class="desktop-nav" aria-label="Main navigation">
@@ -59,12 +61,9 @@
                         Our Products <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </button>
                     <div class="desktop-nav__menu" id="products-menu">
-                        <a class="<?php echo $currentNavPage === 'polystyrene.php' ? 'is-active' : ''; ?>" href="polystyrene.php">Polystyrene</a>
-                        <a class="<?php echo $currentNavPage === 'expandable-polystyrene.php' ? 'is-active' : ''; ?>" href="expandable-polystyrene.php">Expandable Polystyrene</a>
-                        <a class="<?php echo $currentNavPage === 'abs-compounds.php' ? 'is-active' : ''; ?>" href="abs-compounds.php">ABS &amp; Compounds</a>
-                        <a class="<?php echo $currentNavPage === 'compounds-masterbatches.php' ? 'is-active' : ''; ?>" href="compounds-masterbatches.php">Compounds &amp; Masterbatches</a>
-                        <a class="<?php echo $currentNavPage === 'polypropylene.php' ? 'is-active' : ''; ?>" href="polypropylene.php">Polypropylene</a>
-                        <a class="<?php echo $currentNavPage === 'polyethylene.php' ? 'is-active' : ''; ?>" href="polyethylene.php">Polyethylene</a>
+                        <?php foreach ($dynamicProductLinks as $navLink): ?>
+                            <a class="<?php echo $currentNavPage === $navLink['href'] ? 'is-active' : ''; ?>" href="<?php echo htmlspecialchars($navLink['href'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($navLink['label'], ENT_QUOTES, 'UTF-8'); ?></a>
+                        <?php endforeach; ?>
                     </div>
                 </div>
                 <div class="desktop-nav__dropdown">
@@ -72,11 +71,12 @@
                         Authorised Distributor <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </button>
                     <div class="desktop-nav__menu desktop-nav__menu--distributors" id="distributors-menu">
-                        <a class="<?php echo $currentNavPage === 'supreme-petrochem.php' ? 'is-active' : ''; ?>" href="supreme-petrochem.php">Supreme Petrochem</a>
-                        <a class="<?php echo $currentNavPage === 'blend-masterbatch.php' ? 'is-active' : ''; ?>" href="blend-masterbatch.php">Blend Masterbatch</a>
-                        <a class="<?php echo $currentNavPage === 'ambica-corporation.php' ? 'is-active' : ''; ?>" href="ambica-corporation.php">Ambica Corporation Limited (ACL)</a>
+                        <?php foreach (vp_cms_distributor_nav_links() as $distLink): ?>
+                            <a class="<?php echo $currentNavPage === $distLink['href'] ? 'is-active' : ''; ?>" href="<?php echo htmlspecialchars($distLink['href'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($distLink['label'], ENT_QUOTES, 'UTF-8'); ?></a>
+                        <?php endforeach; ?>
                     </div>
                 </div>
+                <a class="desktop-nav__link <?php echo in_array($currentNavPage, ['blog.php', 'blog-post.php'], true) ? 'is-active' : ''; ?>" href="blog.php">Blog</a>
                 <a class="desktop-nav__link <?php echo $currentNavPage === 'gallery.php' ? 'is-active' : ''; ?>" href="gallery.php">Gallery</a>
                 <a class="desktop-nav__link <?php echo $currentNavPage === 'contact.php' ? 'is-active' : ''; ?>" href="contact.php">Contact</a>
             </nav>
@@ -104,22 +104,20 @@
             <details class="mobile-drawer__group">
                 <summary>Our Products <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
                 <div class="mobile-drawer__submenu">
-                    <a href="polystyrene.php">Polystyrene</a>
-                    <a href="expandable-polystyrene.php">Expandable Polystyrene</a>
-                    <a href="abs-compounds.php">ABS &amp; Compounds</a>
-                    <a href="compounds-masterbatches.php">Compounds &amp; Masterbatches</a>
-                    <a href="polypropylene.php">Polypropylene</a>
-                    <a href="polyethylene.php">Polyethylene</a>
+                    <?php foreach ($dynamicProductLinks as $navLink): ?>
+                        <a class="<?php echo $currentNavPage === $navLink['href'] ? 'is-active' : ''; ?>" href="<?php echo htmlspecialchars($navLink['href'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($navLink['label'], ENT_QUOTES, 'UTF-8'); ?></a>
+                    <?php endforeach; ?>
                 </div>
             </details>
             <details class="mobile-drawer__group">
                 <summary>Authorised Distributor <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
                 <div class="mobile-drawer__submenu">
-                    <a href="supreme-petrochem.php">Supreme Petrochem</a>
-                    <a href="blend-masterbatch.php">Blend Masterbatch</a>
-                    <a href="ambica-corporation.php">Ambica Corporation Limited (ACL)</a>
+                    <?php foreach (vp_cms_distributor_nav_links() as $distLink): ?>
+                        <a class="<?php echo $currentNavPage === $distLink['href'] ? 'is-active' : ''; ?>" href="<?php echo htmlspecialchars($distLink['href'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($distLink['label'], ENT_QUOTES, 'UTF-8'); ?></a>
+                    <?php endforeach; ?>
                 </div>
             </details>
+            <a href="blog.php">Blog</a>
             <a href="gallery.php">Gallery</a>
             <a href="contact.php">Contact</a>
         </nav>

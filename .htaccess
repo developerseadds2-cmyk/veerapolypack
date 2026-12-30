@@ -1,0 +1,5 @@
+RewriteEngine On
+
+# Clean Blog URLs: /blog and /blog/{category}/{slug}
+RewriteRule ^blog/?$ blog.php [L,QSA]
+RewriteRule ^blog/([^/]+)/([^/]+)/?$ blog-post.php?category=$1&slug=$2 [L,QSA]

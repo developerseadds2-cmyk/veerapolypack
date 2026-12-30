@@ -1,0 +1,24 @@
+[
+    {
+        "slug": "ttest-product.php",
+        "deleted_at": "2026-12-30T10:04:44+01:00",
+        "deleted_by": "admin@veerapolypack.com",
+        "ip_address": "::1",
+        "cms_data": {
+            "title": "welcome to test product",
+            "metaDescription": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.",
+            "heroTitle": "welcome to test product",
+            "image": "assets/images/products/Untitled-design-25-1798620434.webp",
+            "imageAlt": "welcome to test product",
+            "canonical": "",
+            "robots": "index, follow",
+            "og_title": "open",
+            "og_description": "",
+            "og_image": "",
+            "twitter_card": "summary_large_image",
+            "bodyHtml": "<p><strong>Try and Review: Become a product tester, simply sign up and apply to product tests to get products for free to test and review. Products are shipped to your&nbsp;...</strong></p><p>&nbsp;</p><p><strong>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.</strong><br><strong>&nbsp;</strong></p>",
+            "updated_at": "2026-12-30T09:58:33+01:00"
+        },
+        "php_source": "<?php\n$product = [\n    'title' => 'welcome to test product',\n    'metaDescription' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry\\'s standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset\\'s Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.',\n    'eyebrow' => 'Our Products',\n    'heroTitle' => 'welcome to test product',\n    'image' => 'assets/images/products/Untitled-design-25-1798620434.webp',\n    'imageAlt' => 'welcome to test product',\n    'introParagraphs' => [],\n];\n\nrequire __DIR__ . '/includes/product-page.php';\n"
+    }
+]

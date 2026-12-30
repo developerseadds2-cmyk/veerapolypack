@@ -28,83 +28,37 @@
         <div class="products-carousel__main">
             <div class="products-carousel__viewport">
                 <div class="products-grid" id="products-carousel-track" data-products-track aria-live="off">
-                    <article class="product-card" role="group" aria-roledescription="slide" aria-label="Slide 1 of 6">
+                    <?php
+                    require_once __DIR__ . '/cms-products.php';
+                    $allDbProducts = vp_cms_all_overrides();
+                    $homeCards = [];
+                    foreach ($allDbProducts as $pSlug => $pData) {
+                        if ((int) ($pData['show_on_home'] ?? 1) === 1) {
+                            $homeCards[$pSlug] = $pData;
+                        }
+                    }
+                    $totalHomeCards = count($homeCards);
+                    $slideIdx = 0;
+                    foreach ($homeCards as $pSlug => $pData):
+                        $slideIdx++;
+                        $cardImg = !empty($pData['home_image']) ? $pData['home_image'] : (!empty($pData['image']) ? $pData['image'] : 'assets/images/products/p.webp');
+                        $cardAlt = !empty($pData['imageAlt']) ? $pData['imageAlt'] : (!empty($pData['home_title']) ? $pData['home_title'] : ($pData['heroTitle'] ?? $pSlug));
+                        $cardTitle = !empty($pData['home_title']) ? $pData['home_title'] : (!empty($pData['heroTitle']) ? $pData['heroTitle'] : $pSlug);
+                        $cardDesc = !empty($pData['home_description']) ? $pData['home_description'] : (!empty($pData['metaDescription']) ? $pData['metaDescription'] : '');
+                    ?>
+                    <article class="product-card" role="group" aria-roledescription="slide" aria-label="Slide <?php echo $slideIdx; ?> of <?php echo $totalHomeCards; ?>">
                         <div class="product-card__surface">
                             <div class="product-card__media">
-                                <img src="assets/images/products/home-abs.webp" width="600" height="400" loading="lazy" decoding="async" alt="ABS plastic granules">
+                                <img src="<?php echo htmlspecialchars((string) $cardImg, ENT_QUOTES, 'UTF-8'); ?>" width="600" height="400" loading="lazy" decoding="async" alt="<?php echo htmlspecialchars((string) $cardAlt, ENT_QUOTES, 'UTF-8'); ?>">
                             </div>
                             <div class="product-card__body">
-                                <h3>ABS &amp; Compound Granules</h3>
-                                <p>ABS plastic granules are a powerful material in manufacturing due to their strength, impact resistance, and versatility.</p>
-                                <a href="abs-compounds.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                <h3><?php echo htmlspecialchars((string) $cardTitle, ENT_QUOTES, 'UTF-8'); ?></h3>
+                                <p><?php echo htmlspecialchars((string) $cardDesc, ENT_QUOTES, 'UTF-8'); ?></p>
+                                <a href="<?php echo htmlspecialchars((string) $pSlug, ENT_QUOTES, 'UTF-8'); ?>">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                             </div>
                         </div>
                     </article>
-
-                    <article class="product-card" role="group" aria-roledescription="slide" aria-label="Slide 2 of 6">
-                        <div class="product-card__surface">
-                            <div class="product-card__media">
-                                <img src="assets/images/products/home-gpps.webp" width="600" height="400" loading="lazy" decoding="async" alt="Polystyrene granules">
-                            </div>
-                            <div class="product-card__body">
-                                <h3>Polystyrene Granules</h3>
-                                <p>Polystyrene Granules are a versatile, cost-effective thermoplastic polymer known for its clarity, rigidity, and ease of processing.</p>
-                                <a href="polystyrene.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" role="group" aria-roledescription="slide" aria-label="Slide 3 of 6">
-                        <div class="product-card__surface">
-                            <div class="product-card__media">
-                                <img src="assets/images/products/home-polypropylene.webp" width="600" height="400" loading="lazy" decoding="async" alt="Polypropylene granules">
-                            </div>
-                            <div class="product-card__body">
-                                <h3>Polypropylene Granules</h3>
-                                <p>Polypropylene Granules (PP granules) is a thermoplastic polymer that is widely used in a variety of applications.</p>
-                                <a href="polypropylene.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" role="group" aria-roledescription="slide" aria-label="Slide 4 of 6">
-                        <div class="product-card__surface">
-                            <div class="product-card__media">
-                                <img src="assets/images/products/home-blend-colours.jpeg" width="600" height="400" loading="lazy" decoding="async" alt="Colourful Blend masterbatch granules">
-                            </div>
-                            <div class="product-card__body">
-                                <h3>Blend Colours Masterbatches</h3>
-                                <p>Our Tailored Masterbatches bring together precision, consistency, and brilliance. From the deepest blacks to the brightest whites and vibrant custom colours, every formulation is engineered.</p>
-                                <a href="blend-masterbatch.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" role="group" aria-roledescription="slide" aria-label="Slide 5 of 6">
-                        <div class="product-card__surface">
-                            <div class="product-card__media">
-                                <img src="assets/images/products/home-compounds.webp" width="600" height="400" loading="lazy" decoding="async" alt="Speciality compounds and masterbatches">
-                            </div>
-                            <div class="product-card__body">
-                                <h3>Compounds &amp; Masterbatches Granules</h3>
-                                <p>Compounds &amp; Masterbatches is a type of thermoplastic polymer that is commonly used in a variety of applications due to its strength.</p>
-                                <a href="compounds-masterbatches.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card" role="group" aria-roledescription="slide" aria-label="Slide 6 of 6">
-                        <div class="product-card__surface">
-                            <div class="product-card__media">
-                                <img src="assets/images/products/home-eps.webp" width="600" height="400" loading="lazy" decoding="async" alt="Expandable polystyrene granules">
-                            </div>
-                            <div class="product-card__body">
-                                <h3>Expandable Polystyrene Granules</h3>
-                                <p>Expandable Polystyrene Granules is made finest raw materials and modern techniques to render smooth performance and crack resistance application.</p>
-                                <a href="expandable-polystyrene.php">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                            </div>
-                        </div>
-                    </article>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </div>

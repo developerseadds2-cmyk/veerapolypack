@@ -4,33 +4,22 @@
  * Expects $product array to be defined by the calling page.
  */
 $currentPage = basename($_SERVER['PHP_SELF'] ?? '');
-$productLinks = [
-    ['label' => 'Polystyrene', 'href' => 'polystyrene.php'],
-    ['label' => 'Expandable Polystyrene', 'href' => 'expandable-polystyrene.php'],
-    ['label' => 'ABS & Compounds', 'href' => 'abs-compounds.php'],
-    ['label' => 'Compounds & Masterbatches', 'href' => 'compounds-masterbatches.php'],
-    ['label' => 'Polypropylene', 'href' => 'polypropylene.php'],
-    ['label' => 'Polyethylene', 'href' => 'polyethylene.php'],
+require_once __DIR__ . '/cms-products.php';
+$product = vp_load_product_override($currentPage, $product);
+$productLinks = vp_cms_product_nav_links();
+$seoMeta = [
+    'title'          => $product['title'] ?? '',
+    'description'    => $product['metaDescription'] ?? '',
+    'canonical'      => $product['canonical'] ?? '',
+    'robots'         => $product['robots'] ?? '',
+    'og_title'       => $product['og_title'] ?? '',
+    'og_description' => $product['og_description'] ?? '',
+    'og_image'       => $product['og_image'] ?? '',
+    'twitter_card'   => $product['twitter_card'] ?? '',
 ];
+require_once __DIR__ . '/head.php';
+require_once __DIR__ . '/header.php';
 ?>
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#063d2c">
-    <meta name="description" content="<?php echo htmlspecialchars($product['metaDescription'], ENT_QUOTES, 'UTF-8'); ?>">
-    <title><?php echo htmlspecialchars($product['title'], ENT_QUOTES, 'UTF-8'); ?></title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-<?php require_once __DIR__ . '/header.php'; ?>
 <main class="product-page-main">
     <nav class="product-breadcrumb" aria-label="Breadcrumb">
         <div class="section-container">
@@ -52,6 +41,11 @@ $productLinks = [
                     </div>
                 <?php endif; ?>
 
+                <?php if (!empty($product['bodyHtml'])): ?>
+                    <div class="product-cms-body">
+                        <?php echo $product['bodyHtml']; ?>
+                    </div>
+                <?php else: ?>
                 <?php if (!empty($product['introHeading'])): ?>
                     <p><strong><?php echo htmlspecialchars($product['introHeading'], ENT_QUOTES, 'UTF-8'); ?></strong></p>
                 <?php endif; ?>
@@ -167,6 +161,7 @@ $productLinks = [
                             <?php endforeach; ?>
                         </ul>
                     <?php endforeach; ?>
+                <?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>

@@ -17,12 +17,12 @@
 
         <nav class="footer__column" aria-label="Product links">
             <h2 class="footer__heading">Our Products</h2>
-            <a href="#products">Polystyrene</a>
-            <a href="#products">Expandable Polystyrene</a>
-            <a href="#products">ABS &amp; Compounds</a>
-            <a href="#products">Compounds &amp; Masterbatches</a>
-            <a href="#products">Polypropylene</a>
-            <a href="#products">Polyethylene</a>
+            <?php
+            require_once __DIR__ . '/cms-products.php';
+            foreach (vp_cms_product_nav_links() as $footerProduct):
+            ?>
+                <a href="<?php echo htmlspecialchars($footerProduct['href'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($footerProduct['label'], ENT_QUOTES, 'UTF-8'); ?></a>
+            <?php endforeach; ?>
         </nav>
 
         <div class="footer__column footer__contact">
@@ -84,12 +84,12 @@
             <div class="vp-chatbot__panel" data-chatbot-products hidden>
                 <p class="vp-chatbot__panel-title">Our Products</p>
                 <div class="vp-chatbot__product-list">
-                    <button type="button" data-chatbot-select-product="Polystyrene">Polystyrene</button>
-                    <button type="button" data-chatbot-select-product="Expandable Polystyrene">Expandable Polystyrene</button>
-                    <button type="button" data-chatbot-select-product="ABS &amp; Compounds">ABS &amp; Compounds</button>
-                    <button type="button" data-chatbot-select-product="Compounds &amp; Masterbatches">Compounds &amp; Masterbatches</button>
-                    <button type="button" data-chatbot-select-product="Polypropylene">Polypropylene</button>
-                    <button type="button" data-chatbot-select-product="Polyethylene">Polyethylene</button>
+                    <?php
+                    require_once __DIR__ . '/cms-products.php';
+                    foreach (vp_cms_product_nav_links() as $chatProduct):
+                    ?>
+                        <button type="button" data-chatbot-select-product="<?php echo htmlspecialchars($chatProduct['label'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($chatProduct['label'], ENT_QUOTES, 'UTF-8'); ?></button>
+                    <?php endforeach; ?>
                 </div>
             </div>
 
