@@ -22,6 +22,7 @@ if (!function_exists('vp_blog_row_to_array')) {
             'metaDescription' => $row['meta_description'],
             'canonical'       => $row['canonical'],
             'robots'          => $row['robots'],
+            'focus_keyword'   => $row['focus_keyword'] ?? '',
             'og_title'        => $row['og_title'],
             'og_description'  => $row['og_description'],
             'og_image'        => $row['og_image'],
@@ -92,9 +93,9 @@ if (!function_exists('vp_blog_save_post')) {
         $pubAt = str_replace('T', ' ', (string) ($post['published_at'] ?? date('Y-m-d H:i:s')));
         $stmt = $pdo->prepare('
             INSERT INTO blog_posts
-                (slug, title, category, tags, author, status, published_at, image, image_alt, excerpt, body_html, meta_title, meta_description, canonical, robots, og_title, og_description, og_image, twitter_card)
+                (slug, title, category, tags, author, status, published_at, image, image_alt, excerpt, body_html, meta_title, meta_description, canonical, robots, og_title, og_description, og_image, twitter_card, focus_keyword)
             VALUES
-                (:slug, :title, :category, :tags, :author, :status, :published_at, :image, :image_alt, :excerpt, :body_html, :meta_title, :meta_description, :canonical, :robots, :og_title, :og_description, :og_image, :twitter_card)
+                (:slug, :title, :category, :tags, :author, :status, :published_at, :image, :image_alt, :excerpt, :body_html, :meta_title, :meta_description, :canonical, :robots, :og_title, :og_description, :og_image, :twitter_card, :focus_keyword)
             ON DUPLICATE KEY UPDATE
                 title = VALUES(title),
                 category = VALUES(category),
@@ -112,7 +113,8 @@ if (!function_exists('vp_blog_save_post')) {
                 og_title = VALUES(og_title),
                 og_description = VALUES(og_description),
                 og_image = VALUES(og_image),
-                twitter_card = VALUES(twitter_card)
+                twitter_card = VALUES(twitter_card),
+                focus_keyword = VALUES(focus_keyword)
         ');
         return $stmt->execute([
             ':slug'             => $slug,
@@ -134,6 +136,7 @@ if (!function_exists('vp_blog_save_post')) {
             ':og_description'   => (string) ($post['og_description'] ?? ''),
             ':og_image'         => (string) ($post['og_image'] ?? ''),
             ':twitter_card'     => (string) ($post['twitter_card'] ?? ''),
+            ':focus_keyword'    => (string) ($post['focus_keyword'] ?? ''),
         ]);
     }
 }
@@ -203,10 +206,10 @@ if (!function_exists('vp_blog_post_url')) {
     {
         $cat = trim((string) ($post['category'] ?? ''));
         $catSlug = trim((string) preg_replace('/[^a-z0-9\-]+/', '-', strtolower($cat)), '-');
-        if ($catSlug === '') {
-            $catSlug = 'general';
-        }
         $postSlug = trim((string) ($post['slug'] ?? ''));
+        if ($catSlug === '') {
+            return 'blog/' . rawurlencode($postSlug);
+        }
         return 'blog/' . rawurlencode($catSlug) . '/' . rawurlencode($postSlug);
     }
 }

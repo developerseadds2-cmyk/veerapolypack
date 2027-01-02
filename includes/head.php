@@ -18,7 +18,8 @@ $seo = vp_seo_resolve($seoMeta ?? []);
 <?php endif; ?>
     <title><?php echo htmlspecialchars($seo['title'], ENT_QUOTES, 'UTF-8'); ?></title>
 <?php if (!empty($seoMeta['canonical'])): ?>
-    <link rel="canonical" href="<?php echo htmlspecialchars($seo['canonical'], ENT_QUOTES, 'UTF-8'); ?>">
+    <?php $canonicalOut = preg_match('#^https?://#i', (string) $seoMeta['canonical']) ? (string) $seoMeta['canonical'] : (string) $seo['canonical']; ?>
+    <link rel="canonical" href="<?php echo htmlspecialchars($canonicalOut, ENT_QUOTES, 'UTF-8'); ?>">
 <?php endif; ?>
 <?php if (!empty($seoMeta['og_title'])): ?>
     <meta property="og:title" content="<?php echo htmlspecialchars($seo['og_title'], ENT_QUOTES, 'UTF-8'); ?>">
@@ -39,5 +40,9 @@ $seo = vp_seo_resolve($seoMeta ?? []);
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="assets/css/style.css">
+<?php
+require_once __DIR__ . '/schema.php';
+vp_render_schemas($seo, $seoMeta ?? []);
+?>
 </head>
 <body>

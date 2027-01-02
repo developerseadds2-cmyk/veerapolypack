@@ -41,6 +41,7 @@ if (!function_exists('vp_cms_all_overrides')) {
                 'home_description'=> $row['home_description'] ?? '',
                 'home_image'      => $row['home_image'] ?? '',
                 'show_on_home'    => (int) ($row['show_on_home'] ?? 1),
+                'page_type'       => $row['page_type'] ?? 'product',
                 'updated_at'      => $row['updated_at'],
             ];
         }
@@ -173,14 +174,17 @@ if (!function_exists('vp_cms_product_nav_links')) {
         if (!$pdo) {
             return [];
         }
-        $rows = $pdo->query("SELECT slug, hero_title, title FROM product_pages WHERE page_type = 'product' ORDER BY sort_order ASC, slug ASC")->fetchAll();
+        $rows = $pdo->query("SELECT slug, nav_label, hero_title, title FROM product_pages WHERE page_type = 'product' ORDER BY sort_order ASC, slug ASC")->fetchAll();
         $links = [];
         foreach ($rows as $row) {
             $slug = (string) ($row['slug'] ?? '');
             if ($slug === '' || !is_file(__DIR__ . '/../' . $slug)) {
                 continue;
             }
-            $label = trim((string) ($row['hero_title'] ?? ''));
+            $label = trim((string) ($row['nav_label'] ?? ''));
+            if ($label === '') {
+                $label = trim((string) ($row['hero_title'] ?? ''));
+            }
             if ($label === '') {
                 $label = trim((string) ($row['title'] ?? $slug));
             }
@@ -237,14 +241,17 @@ if (!function_exists('vp_cms_distributor_nav_links')) {
         if (!$pdo) {
             return [];
         }
-        $rows = $pdo->query("SELECT slug, hero_title, title FROM product_pages WHERE page_type = 'distributor' ORDER BY sort_order ASC, slug ASC")->fetchAll();
+        $rows = $pdo->query("SELECT slug, nav_label, hero_title, title FROM product_pages WHERE page_type = 'distributor' ORDER BY sort_order ASC, slug ASC")->fetchAll();
         $links = [];
         foreach ($rows as $row) {
             $slug = (string) ($row['slug'] ?? '');
             if ($slug === '' || !is_file(__DIR__ . '/../' . $slug)) {
                 continue;
             }
-            $label = trim((string) ($row['hero_title'] ?? ''));
+            $label = trim((string) ($row['nav_label'] ?? ''));
+            if ($label === '') {
+                $label = trim((string) ($row['hero_title'] ?? ''));
+            }
             if ($label === '') {
                 $label = trim((string) ($row['title'] ?? $slug));
             }

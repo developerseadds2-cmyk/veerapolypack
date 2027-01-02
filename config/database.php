@@ -9,10 +9,20 @@ if (!function_exists('vp_db')) {
             return $pdo;
         }
 
-        $host = '127.0.0.1';
-        $db   = 'veerapolypack';
-        $user = 'root';
-        $pass = '';
+        $httpHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+        $isLocal  = strpos($httpHost, 'localhost') !== false || strpos($httpHost, '127.0.0.1') !== false;
+
+        if ($isLocal) {
+            $host = '127.0.0.1';
+            $db   = 'veerapolypack';
+            $user = 'root';
+            $pass = '';
+        } else {
+            $host = 'localhost';
+            $db   = 'u580158892_veerapolypack';
+            $user = 'u580158892_veerapolypack';
+            $pass = '0&Pzs??xt';
+        }
 
         try {
             $pdo = new PDO(
@@ -47,6 +57,7 @@ if (!function_exists('vp_db')) {
                     show_on_home TINYINT(1) NOT NULL DEFAULT 1,
                     page_type VARCHAR(32) NOT NULL DEFAULT 'product',
                     sort_order INT NOT NULL DEFAULT 99,
+                    nav_label VARCHAR(120) NOT NULL DEFAULT '',
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -75,6 +86,7 @@ if (!function_exists('vp_db')) {
                     og_description TEXT,
                     og_image VARCHAR(255) NOT NULL DEFAULT '',
                     twitter_card VARCHAR(60) NOT NULL DEFAULT '',
+                    focus_keyword VARCHAR(150) NOT NULL DEFAULT '',
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -87,12 +99,77 @@ if (!function_exists('vp_db')) {
                     payload_json LONGTEXT,
                     deleted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+                CREATE TABLE IF NOT EXISTS faqs (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    question VARCHAR(500) NOT NULL,
+                    answer TEXT NOT NULL,
+                    category VARCHAR(120) NOT NULL DEFAULT 'General',
+                    sort_order INT NOT NULL DEFAULT 0,
+                    status VARCHAR(20) NOT NULL DEFAULT 'published',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+                CREATE TABLE IF NOT EXISTS seo_schemas (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    name VARCHAR(180) NOT NULL,
+                    schema_type VARCHAR(80) NOT NULL DEFAULT 'WebPage',
+                    target_scope VARCHAR(20) NOT NULL DEFAULT 'page',
+                    target_url VARCHAR(255) NOT NULL DEFAULT '',
+                    json_ld LONGTEXT NOT NULL,
+                    is_active TINYINT(1) NOT NULL DEFAULT 1,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             ");
+
+            $faqCount = (int) $pdo->query('SELECT COUNT(*) FROM faqs')->fetchColumn();
+            if ($faqCount === 0) {
+                $seedFaqs = [
+                    [
+                        'question'   => 'What polymer raw materials does Veera Polypack supply?',
+                        'answer'     => 'Veera Polypack supplies a comprehensive range of virgin and compounded polymer granules including General Purpose Polystyrene (GPPS), High Impact Polystyrene (HIPS), Expandable Polystyrene (EPS), ABS & Compounds, Polypropylene (PP), Polyethylene (PE), and colour/additive Masterbatches.',
+                        'category'   => 'Products',
+                        'sort_order' => 1,
+                    ],
+                    [
+                        'question'   => 'Are you an authorised distributor of Supreme Petrochem Ltd?',
+                        'answer'     => 'Yes, Veera Polypack is an Authorised Distributor of Supreme Petrochem Ltd (SPL) for GPPS, HIPS, EPS, and speciality compounds, as well as an Authorised Distributor of Blend Masterbatch and Ambica Corporation Limited (ACL).',
+                        'category'   => 'Company',
+                        'sort_order' => 2,
+                    ],
+                    [
+                        'question'   => 'Where is Veera Polypack located and which regions do you serve?',
+                        'answer'     => 'Our office and warehouse are located at 82, Industrial Area A, Near Suffian Chowk, Ludhiana-141003, Punjab, India. We supply industrial manufacturers across Ludhiana, Punjab, and neighbouring northern Indian states.',
+                        'category'   => 'Delivery & Orders',
+                        'sort_order' => 3,
+                    ],
+                    [
+                        'question'   => 'How can I request a quote or place a bulk order?',
+                        'answer'     => 'You can request a quote by calling us at +91 98030-31327, emailing info@Veerapolypack.com, messaging us on WhatsApp, or submitting an enquiry through our Contact page.',
+                        'category'   => 'Delivery & Orders',
+                        'sort_order' => 4,
+                    ],
+                ];
+                $faqStmt = $pdo->prepare('INSERT INTO faqs (question, answer, category, sort_order, status) VALUES (:q, :a, :c, :s, "published")');
+                foreach ($seedFaqs as $f) {
+                    $faqStmt->execute([
+                        ':q' => $f['question'],
+                        ':a' => $f['answer'],
+                        ':c' => $f['category'],
+                        ':s' => $f['sort_order'],
+                    ]);
+                }
+            }
 
             try { $pdo->exec("ALTER TABLE product_pages ADD COLUMN page_type VARCHAR(32) NOT NULL DEFAULT 'product'"); } catch (PDOException $e) {}
             try { $pdo->exec("ALTER TABLE product_pages ADD COLUMN sort_order INT NOT NULL DEFAULT 99"); } catch (PDOException $e) {}
+            try { $pdo->exec("ALTER TABLE product_pages ADD COLUMN nav_label VARCHAR(120) NOT NULL DEFAULT ''"); } catch (PDOException $e) {}
+            try { $pdo->exec("ALTER TABLE blog_posts ADD COLUMN focus_keyword VARCHAR(150) NOT NULL DEFAULT ''"); } catch (PDOException $e) {}
             $pdo->exec("UPDATE product_pages SET page_type = 'distributor' WHERE slug IN ('supreme-petrochem.php', 'blend-masterbatch.php', 'ambica-corporation.php')");
             $pdo->exec("UPDATE product_pages SET sort_order = CASE slug WHEN 'abs-compounds.php' THEN 1 WHEN 'polystyrene.php' THEN 2 WHEN 'polypropylene.php' THEN 3 WHEN 'blend-masterbatch.php' THEN 4 WHEN 'compounds-masterbatches.php' THEN 5 WHEN 'expandable-polystyrene.php' THEN 6 WHEN 'polyethylene.php' THEN 7 ELSE sort_order END WHERE sort_order = 99");
+            $pdo->exec("UPDATE product_pages SET nav_label = CASE slug WHEN 'polystyrene.php' THEN 'Polystyrene' WHEN 'expandable-polystyrene.php' THEN 'Expandable Polystyrene' WHEN 'abs-compounds.php' THEN 'ABS & Compounds' WHEN 'compounds-masterbatches.php' THEN 'Compounds & Masterbatches' WHEN 'polypropylene.php' THEN 'Polypropylene' WHEN 'polyethylene.php' THEN 'Polyethylene' WHEN 'supreme-petrochem.php' THEN 'Supreme Petrochem' WHEN 'blend-masterbatch.php' THEN 'Blend Masterbatch' WHEN 'ambica-corporation.php' THEN 'Ambica Corporation Limited (ACL)' ELSE nav_label END WHERE nav_label = ''");
 
             // Ensure home_* columns exist on existing product_pages table
             $cols = $pdo->query("SHOW COLUMNS FROM product_pages LIKE 'home_title'")->fetchAll();
@@ -174,6 +251,7 @@ if (!function_exists('vp_db')) {
 
             return $pdo;
         } catch (Throwable $e) {
+            $GLOBALS['vp_db_error'] = $e->getMessage();
             error_log('Veera Polypack DB error: ' . $e->getMessage());
             return null;
         }

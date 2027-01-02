@@ -36,12 +36,18 @@ $managedPages = [
     'ambica-corporation.php'      => 'Ambica Corporation Limited (ACL)',
 ];
 
+$activeTab = ($_GET['tab'] ?? 'products') === 'distributors' ? 'distributors' : 'products';
+$targetType = $activeTab === 'distributors' ? 'distributor' : 'product';
+
 $overrides = vp_cms_all_overrides();
+$filteredPages = [];
 foreach ($overrides as $ovSlug => $ovData) {
-    if (!isset($managedPages[$ovSlug]) && is_file(__DIR__ . '/../' . $ovSlug)) {
-        $managedPages[$ovSlug] = $ovData['heroTitle'] ?? $ovSlug;
+    $pType = $ovData['page_type'] ?? 'product';
+    if ($pType === $targetType && is_file(__DIR__ . '/../' . $ovSlug)) {
+        $filteredPages[$ovSlug] = $managedPages[$ovSlug] ?? ($ovData['heroTitle'] ?? $ovSlug);
     }
 }
+$managedPages = $filteredPages;
 $adminPageTitle = 'Pages & SEO | Veera Polypack Admin';
 require __DIR__ . '/includes/head.php';
 ?>
@@ -63,6 +69,11 @@ require __DIR__ . '/includes/head.php';
             <?php if ($deleteMessage !== ''): ?>
                 <p style="margin-top:14px;padding:10px 14px;border-radius:8px;background:#dcfce7;color:#14532d;font-weight:700;"><?php echo htmlspecialchars($deleteMessage, ENT_QUOTES, 'UTF-8'); ?></p>
             <?php endif; ?>
+            <div style="display:flex;gap:10px;margin-bottom:16px;">
+                <a href="pages.php?tab=products" style="padding:8px 18px;border-radius:8px;font-weight:700;text-decoration:none;<?php echo $activeTab === 'products' ? 'background:#063d2c;color:#fff;' : 'background:#fff;color:#063d2c;border:1px solid #cbd5e1;'; ?>">Products</a>
+                <a href="pages.php?tab=distributors" style="padding:8px 18px;border-radius:8px;font-weight:700;text-decoration:none;<?php echo $activeTab === 'distributors' ? 'background:#063d2c;color:#fff;' : 'background:#fff;color:#063d2c;border:1px solid #cbd5e1;'; ?>">Distributors</a>
+            </div>
+
             <div class="admin-table-wrap">
                 <table class="admin-table">
                     <thead>

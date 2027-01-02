@@ -45,7 +45,7 @@ require __DIR__ . '/includes/head.php';
                     <h1>Blog Posts</h1>
                     <p>Create, schedule, edit, and manage WordPress-style blog articles.</p>
                 </div>
-                <a class="admin-topbar__logout" href="post-edit.php">+ New Post</a>
+                <a class="admin-topbar__logout" href="post-add.php">+ New Post</a>
             </div>
             <?php if ($message !== ''): ?>
                 <p style="margin-top:14px;padding:10px 14px;border-radius:8px;background:#dcfce7;color:#14532d;font-weight:700;"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></p>

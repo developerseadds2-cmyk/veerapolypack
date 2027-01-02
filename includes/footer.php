@@ -12,6 +12,7 @@
             <a href="#home">Home</a>
             <a href="#about">About</a>
             <a href="#gallery">Gallery</a>
+            <a href="faq.php">FAQs</a>
             <a href="#contact">Contact</a>
         </nav>
 
